@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ramo de flores</title>
+    <style>
+      :root {
+        --bg: #050914;
+        --panel: rgba(10, 17, 34, 0.88);
+        --border: rgba(255, 255, 255, 0.16);
+        --accent: #ffd166;
+        --ok: #06d6a0;
+        --text: #f8fafc;
+        --muted: #cbd5e1;
+        --wa-bg: #0b141a;
+        --wa-header: #202c33;
+        --wa-green: #00a884;
+        --lb: 6vh;
+      }
+
+      * { box-sizing: border-box; }
+      html, body, #globe {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        min-height: 100dvh;
+        overflow: hidden;
+        background: radial-gradient(circle at center, #0e1a36 0%, var(--bg) 75%);
+        font-family: system-ui, -apple-system, sans-serif;
+        color: var(--text);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* ===================== BARRAS NEGRAS (LETTERBOX) ===================== */
+      .letterbox-top,
+      .letterbox-bottom {
+        position: fixed;
+        left: 0;
+        right: 0;
+        height: var(--lb);
+        background: #05070c;
+        z-index: 120;
+        pointer-events: none;
+      }
+      .letterbox-top { top: 0; }
+      .letterbox-bottom { bottom: 0; }
+
+      /* ===================== INTRO STORYBOARD / GHIBLI ===================== */
+      #intro-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: calc(var(--lb) + 10px) 14px;
+        background: radial-gradient(circle at 25% 18%, #4d392b 0%, #1d171c 56%, #080b13 100%);
+        overflow: hidden;
+        transition: opacity 0.85s ease, visibility 0.85s ease;
+      }
+
+      #intro-overlay.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .film-vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(circle at center, transparent 56%, rgba(0, 0, 0, 0.58) 100%);
+        box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.45);
+      }
+
+      .intro-stage {
+        position: relative;
+        width: min(880px, 94vw);
+        height: min(540px, 76dvh);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        opacity: 0;
+        transform: scale(1.03);
+        transition: opacity 0.55s ease, transform 0.85s ease;
+        pointer-events: none;
+      }
+
+      .scene.active {
+        opacity: 1;
+        transform: scale(1);
+        pointer-events: auto;
+      }
+
+      .frame-card {
+        position: relative;
+        width: min(780px, 92vw);
+        height: min(420px, 56dvh);
+        border-radius: 20px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 238, 200, 0.28);
+        box-shadow: 0 26px 70px rgba(0, 0, 0, 0.62);
+        background: #181418;
+      }
+
+      .ken-burns-art { width: 100%; height: 100%; display: block; transform-origin: 50% 48%; }
+      .scene.active .ken-burns-art.pan-wake { animation: panWake 5.2s ease-out forwards; }
+      @keyframes panWake {
+        0% { transform: scale(1.08) translate(-1.2%, -0.8%); }
+        100% { transform: scale(1.01) translate(0.5%, 0.4%); }
+      }
+
+      .eyelid-top, .eyelid-bottom {
+        position: absolute; left: 0; right: 0; height: 54%;
+        background: #161116; pointer-events: none; opacity: 0;
+      }
+      .eyelid-top { top: 0; border-bottom: 3px solid rgba(255, 224, 185, 0.16); }
+      .eyelid-bottom { bottom: 0; border-top: 3px solid rgba(255, 224, 185, 0.12); }
+      .scene.active .eyelid-top { animation: blinkTop 3.6s cubic-bezier(0.35, 0, 0.2, 1) forwards; }
+      .scene.active .eyelid-bottom { animation: blinkBottom 3.6s cubic-bezier(0.35, 0, 0.2, 1) forwards; }
+
+      @keyframes blinkTop {
+        0% { transform: translateY(0); opacity: 1; }
+        24% { transform: translateY(-76%); opacity: 0.92; }
+        36% { transform: translateY(-12%); opacity: 0.95; }
+        68% { transform: translateY(-102%); opacity: 0.4; }
+        100% { transform: translateY(-110%); opacity: 0; }
+      }
+      @keyframes blinkBottom {
+        0% { transform: translateY(0); opacity: 1; }
+        24% { transform: translateY(76%); opacity: 0.92; }
+        36% { transform: translateY(12%); opacity: 0.95; }
+        68% { transform: translateY(102%); opacity: 0.4; }
+        100% { transform: translateY(110%); opacity: 0; }
+      }
+
+      .sun-wash {
+        position: absolute; inset: 0;
+        background: linear-gradient(120deg, rgba(255, 232, 172, 0.25) 0%, rgba(255, 200, 120, 0.06) 45%, transparent 72%);
+        animation: washPulse 3.6s ease-in-out infinite alternate; pointer-events: none;
+      }
+      @keyframes washPulse { from { opacity: 0.45; } to { opacity: 0.88; } }
+
+      .dust-layer {
+        position: absolute; inset: 0; pointer-events: none;
+        background-image:
+          radial-gradient(circle, rgba(255, 248, 220, 0.75) 1.6px, transparent 2px),
+          radial-gradient(circle, rgba(255, 226, 165, 0.55) 1.2px, transparent 2px);
+        background-size: 190px 190px, 270px 270px;
+        animation: dustDrift 12s linear infinite;
+      }
+      @keyframes dustDrift { from { transform: translate(0, 0); } to { transform: translate(26px, -22px); } }
+
+      .caption-pill {
+        padding: 9px 20px; border-radius: 999px;
+        background: rgba(10, 15, 28, 0.85); border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #fff7ed; font-size: 0.95rem; font-weight: 500;
+        text-align: center;
+      }
+
+      .phone {
+        width: min(280px, 76vw); height: min(430px, 58dvh); border-radius: 34px;
+        background: #0b101b; border: 6px solid #263244;
+        box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65); overflow: hidden; position: relative;
+      }
+      .phone-lock {
+        width: 100%; height: 100%;
+        background: radial-gradient(circle at 50% 44%, #263f5c 0%, #0f172a 58%, #060913 100%);
+        display: flex; flex-direction: column; align-items: center; padding-top: 28px; position: relative;
+      }
+      .lock-time { font-size: clamp(2.1rem, 8vw, 2.9rem); font-weight: 700; color: #f8fafc; }
+      .lock-date { font-size: 0.86rem; color: #cbd5e1; }
+      .full-moon {
+        width: clamp(78px, 22vw, 104px); height: clamp(78px, 22vw, 104px); margin-top: 18px; border-radius: 50%;
+        background: radial-gradient(circle at 38% 35%, #fffdf2 0%, #f7e7b4 55%, #d6bf86 100%);
+        box-shadow: 0 0 48px rgba(255, 243, 196, 0.72), 0 0 92px rgba(186, 212, 255, 0.35);
+      }
+      .lock-notif {
+        position: absolute; bottom: 16px; left: 12px; right: 12px;
+        background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 16px; padding: 10px 12px; font-size: 0.8rem; display: flex; align-items: center; gap: 10px;
+      }
+
+      .wa-screen { width: 100%; height: 100%; background: var(--wa-bg); display: flex; flex-direction: column; }
+      .wa-top { background: var(--wa-header); padding: 13px 14px 10px; display: flex; justify-content: space-between; font-weight: 700; color: #e9edef; }
+      .wa-row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+      .wa-row.pinned { background: rgba(0, 168, 132, 0.15); }
+      .wa-row.generic { filter: blur(2.6px); opacity: 0.42; }
+      .wa-dp { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #f472b6, #fb7185); flex-shrink: 0; }
+      .wa-dp.gray { background: #334155; }
+      .wa-meta { flex: 1; min-width: 0; }
+      .wa-name-row, .wa-sub-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+      .wa-name-row { font-size: 0.9rem; font-weight: 700; color: #e9edef; }
+      .wa-time { font-size: 0.7rem; color: var(--wa-green); }
+      .wa-sub-row { margin-top: 3px; font-size: 0.76rem; color: #94a3b8; }
+      .wa-badge { background: var(--wa-green); color: #0b141a; font-weight: 800; font-size: 0.72rem; min-width: 20px; height: 20px; border-radius: 999px; display: grid; place-items: center; }
+      .wa-msg-bubble {
+        margin: 12px; padding: 10px 12px; border-radius: 14px;
+        background: #1f2c33; font-size: 0.82rem; color: #e9edef; display: flex; align-items: center; gap: 8px;
+      }
+
+      .thought-bubble-float {
+        position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+        display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 5;
+        animation: bubbleFloat 2.4s ease-in-out infinite alternate;
+      }
+      @keyframes bubbleFloat { from { transform: translate(-50%, 0); } to { transform: translate(-50%, -7px); } }
+      .thought-cloud-icons {
+        background: rgba(255, 253, 247, 0.97); border: 3px solid #1e293b; border-radius: 999px;
+        padding: 8px 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(1.05rem, 3.5vw, 1.4rem);
+      }
+      .es-flag-mini {
+        width: 28px; height: 19px; border-radius: 4px; overflow: hidden;
+        border: 1px solid rgba(15, 23, 42, 0.25); display: flex; flex-direction: column; flex-shrink: 0;
+      }
+      .es-flag-mini span:nth-child(1) { flex: 1; background: #c60b1e; }
+      .es-flag-mini span:nth-child(2) { flex: 1.4; background: #ffc400; }
+      .es-flag-mini span:nth-child(3) { flex: 1; background: #c60b1e; }
+      .thought-trail { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+      .thought-trail span { display: block; border-radius: 50%; background: #fffdf7; border: 2.5px solid #1e293b; }
+      .thought-trail span:nth-child(1) { width: 15px; height: 15px; }
+      .thought-trail span:nth-child(2) { width: 9px; height: 9px; }
+
+      .start-trip-btn {
+        padding: 12px 24px; border-radius: 999px; border: 0;
+        background: var(--accent); color: #0b1020; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      /* ===================== PANEL IZQUIERDO ===================== */
+      .side-left {
+        position: fixed;
+        top: calc(var(--lb) + 14px);
+        left: 18px;
+        z-index: 12;
+        width: min(296px, calc(100vw - 36px));
+        background: var(--panel);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 12px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      }
+
+      .place-photo {
+        width: 100%;
+        height: 116px;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        margin-bottom: 9px;
+        background: #111827;
+      }
+
+      .place-photo img, .place-photo svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .side-country { font-size: 0.98rem; font-weight: 800; color: var(--accent); margin: 0 0 3px; }
+      .side-reason { margin: 0; font-size: 0.82rem; line-height: 1.35; color: var(--text); }
+
+      /* ===================== PANEL DERECHO: CANASTA VECTORIAL ===================== */
+      .side-right {
+        position: fixed;
+        top: calc(var(--lb) + 14px);
+        right: 18px;
+        z-index: 12;
+        width: min(244px, calc(100vw - 36px));
+        background: var(--panel);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 10px 12px 12px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      }
+
+      .basket-svg-wrap { width: 100%; height: 176px; display: flex; align-items: center; justify-content: center; }
+      .basket-svg-wrap svg { width: 100%; height: 100%; display: block; }
+
+      /* ===================== HUD INFERIOR ===================== */
+      .hud {
+        position: fixed;
+        bottom: calc(var(--lb) + 14px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 12;
+        width: min(600px, calc(100vw - 28px));
+        max-height: min(46dvh, 420px);
+        overflow-y: auto;
+        background: var(--panel);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 13px 18px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+      }
+
+      .hud.flying { display: none; }
+
+      .flower-tag { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+      .title { margin: 2px 0 3px; font-size: 1.05rem; font-weight: 700; color: var(--text); }
+      .desc { margin: 0 0 8px; font-size: 0.85rem; color: var(--muted); line-height: 1.32; }
+
+      /* Wordle compacto */
+      .wordle-board { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; align-items: center; }
+      .wordle-row { display: flex; gap: 4px; }
+      .wordle-cell {
+        width: 26px; height: 26px; border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; text-transform: uppercase;
+        background: rgba(2, 6, 23, 0.75); color: #fff;
+      }
+      .wordle-cell.ok { background: #06d6a0; color: #052e23; border-color: #06d6a0; }
+      .wordle-cell.near { background: #ffd166; color: #1e1605; border-color: #ffd166; }
+      .wordle-cell.miss { background: #334155; color: #cbd5e1; border-color: #334155; }
+
+      .wordle-keys { display: flex; flex-direction: column; gap: 4px; align-items: center; margin-bottom: 6px; }
+      .wordle-key-row { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
+      .w-key {
+        min-width: 26px; padding: 5px 6px; border-radius: 6px; border: 0;
+        background: rgba(255, 255, 255, 0.16); color: #fff; font-weight: 700; font-size: 0.7rem; cursor: pointer;
+        position: relative; z-index: 2; touch-action: manipulation;
+      }
+      .w-key.wide { padding: 5px 9px; background: rgba(255, 209, 102, 0.25); color: var(--accent); }
+
+      /* Anagrama con ranuras reales */
+      .anagram-slots, .anagram-tray { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-bottom: 8px; }
+      .anagram-slot {
+        width: 40px; height: 42px; border-radius: 10px;
+        border: 2px dashed rgba(255, 209, 102, 0.45); background: rgba(2, 6, 23, 0.55);
+        display: grid; place-items: center; transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+      .anagram-slot.drag-over { transform: scale(1.07); border-color: var(--ok); background: rgba(6, 214, 160, 0.18); }
+      .letter-tile {
+        width: 38px; height: 38px; border-radius: 9px;
+        background: linear-gradient(145deg, rgba(255, 209, 102, 0.34), rgba(251, 113, 133, 0.25));
+        border: 1.5px solid var(--accent); color: #fff; font-weight: 800; font-size: 0.95rem;
+        display: grid; place-items: center; cursor: grab; user-select: none; touch-action: none;
+      }
+      .letter-tile.dragging { opacity: 0.45; }
+      .letter-tile.selected { outline: 2px solid var(--ok); transform: translateY(-2px); }
+
+      .challenge { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+      .challenge.centered { justify-content: center; }
+      .challenge input {
+        flex: 1; min-width: 160px; padding: 9px 12px; border-radius: 12px;
+        border: 1px solid var(--border); background: rgba(2, 6, 23, 0.78); color: var(--text); font-size: 0.9rem; outline: none;
+      }
+      .challenge input:focus { border-color: var(--accent); }
+
+      .hint-box {
+        margin-bottom: 8px; padding: 8px 12px; border-radius: 12px;
+        background: rgba(255, 209, 102, 0.14); border: 1px solid rgba(255, 209, 102, 0.38);
+        font-size: 0.82rem; color: #fef3c7; display: none;
+      }
+
+      .actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .status { font-size: 0.82rem; color: var(--muted); flex: 1 1 180px; }
+      .status.ok { color: var(--ok); font-weight: 700; }
+      .btn { padding: 9px 18px; border-radius: 999px; border: 0; font-weight: 700; font-size: 0.86rem; cursor: pointer; touch-action: manipulation; }
+      .btn-check { background: rgba(255, 255, 255, 0.16); color: var(--text); }
+      .btn-hint { background: rgba(255, 209, 102, 0.24); color: var(--accent); }
+      .btn-next { background: var(--accent); color: #0b1020; }
+      .btn-next:disabled { opacity: 0.28; cursor: not-allowed; }
+
+      /* ===================== ANIMACIÓN FINAL CERRABLE (SEVILLA) ===================== */
+      #bouquet-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 110;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at center, rgba(255, 209, 102, 0.2), rgba(5, 9, 20, 0.93));
+        backdrop-filter: blur(10px);
+        padding: calc(var(--lb) + 12px) 16px;
+      }
+      #bouquet-modal.open { display: flex; }
+
+      .bouquet-card {
+        width: min(540px, 94vw);
+        max-height: 82dvh;
+        overflow-y: auto;
+        background: radial-gradient(circle at 50% 35%, rgba(255, 232, 185, 0.12), rgba(12, 20, 40, 0.98) 72%);
+        border: 1px solid rgba(255, 209, 102, 0.48);
+        border-radius: 26px;
+        padding: 20px 22px 22px;
+        text-align: center;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+        animation: modalRise 0.45s cubic-bezier(0.22, 1.2, 0.36, 1);
+      }
+      @keyframes modalRise {
+        from { transform: scale(0.92) translateY(12px); opacity: 0; }
+        to { transform: scale(1) translateY(0); opacity: 1; }
+      }
+
+      .bouquet-stage {
+        width: 100%;
+        height: min(310px, 38dvh);
+        margin: 4px auto 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      .bouquet-img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 18px;
+        animation:
+          bouquetEnter 0.85s cubic-bezier(0.22, 1.22, 0.36, 1) both,
+          bouquetFloat 3.8s ease-in-out 0.85s infinite alternate;
+      }
+
+      @keyframes bouquetEnter {
+        0% { opacity: 0; transform: scale(0.72) translateY(24px); filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3)); }
+        100% { opacity: 1; transform: scale(1) translateY(0); filter: drop-shadow(0 18px 34px rgba(255, 209, 102, 0.25)); }
+      }
+
+      @keyframes bouquetFloat {
+        0% { transform: translateY(0px) rotate(-0.8deg) scale(1); filter: drop-shadow(0 16px 30px rgba(255, 209, 102, 0.22)); }
+        100% { transform: translateY(-9px) rotate(0.9deg) scale(1.025); filter: drop-shadow(0 26px 44px rgba(255, 232, 172, 0.34)); }
+      }
+
+      .bouquet-stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
+      .bouquet-title { margin: 0 0 6px; font-size: clamp(1.15rem, 4vw, 1.35rem); color: var(--accent); font-weight: 800; }
+      .bouquet-sub { margin: 0 0 12px; font-size: clamp(0.84rem, 3vw, 0.94rem); color: #e2e8f0; line-height: 1.45; }
+
+      /* ===================== TABLET ===================== */
+      @media (max-width: 1024px) {
+        .side-left { width: min(240px, 34vw); }
+        .side-right { width: min(210px, 30vw); }
+        .place-photo { height: 96px; }
+        .basket-svg-wrap { height: 146px; }
+        .hud { width: min(560px, calc(100vw - 24px)); }
+      }
+
+      /* ===================== MÓVIL ===================== */
+      @media (max-width: 760px) {
+        :root { --lb: 4.5vh; }
+
+        .side-left,
+        .side-right {
+          top: calc(var(--lb) + 8px);
+          width: calc(50vw - 13px);
+          padding: 8px 9px;
+          border-radius: 15px;
+        }
+        .side-left { left: 8px; }
+        .side-right { right: 8px; }
+        .place-photo { height: 68px; margin-bottom: 6px; border-radius: 10px; }
+        .side-country { font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .side-reason { display: none; }
+        .basket-svg-wrap { height: 90px; }
+
+        .hud {
+          bottom: calc(var(--lb) + 8px);
+          width: calc(100vw - 16px);
+          max-height: 49dvh;
+          padding: 10px 12px;
+          border-radius: 16px;
+        }
+        .flower-tag { font-size: 0.66rem; }
+        .title { font-size: 0.95rem; }
+        .desc { font-size: 0.78rem; margin-bottom: 6px; }
+
+        .wordle-cell { width: 22px; height: 22px; font-size: 0.72rem; }
+        .w-key { min-width: 22px; padding: 5px 4px; font-size: 0.66rem; }
+        .w-key.wide { padding: 5px 7px; }
+
+        .anagram-slot { width: 34px; height: 36px; border-radius: 8px; }
+        .letter-tile { width: 32px; height: 32px; font-size: 0.85rem; }
+
+        .btn { padding: 8px 13px; font-size: 0.8rem; }
+        .status { font-size: 0.75rem; }
+
+        .frame-card { height: min(300px, 42dvh); border-radius: 16px; }
+        .phone { height: min(390px, 52dvh); }
+        .start-trip-btn { padding: 11px 18px; font-size: 0.88rem; }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="letterbox-top"></div>
+    <div class="letterbox-bottom"></div>
+
+    <!-- INTRO STORYBOARD / GHIBLI -->
+    <div id="intro-overlay">
+      <div class="film-vignette"></div>
+      <div class="intro-stage">
+        <div class="scene active" data-scene="0">
+          <div class="frame-card">
+            <svg class="ken-burns-art pan-wake" viewBox="0 0 1200 650" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f6ead4" /><stop offset="65%" stop-color="#dcc7a7" /><stop offset="100%" stop-color="#b49573" />
+                </linearGradient>
+                <linearGradient id="blanketGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f5c969" /><stop offset="100%" stop-color="#c88a32" />
+                </linearGradient>
+                <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#74442a" /><stop offset="100%" stop-color="#482515" />
+                </linearGradient>
+              </defs>
+              <rect width="1200" height="650" fill="url(#wallGrad)" />
+              <rect x="870" y="36" width="275" height="245" rx="18" fill="#fff4d2" opacity="0.72" />
+              <line x1="1007" y1="36" x2="1007" y2="281" stroke="#e4c58a" stroke-width="8" />
+              <line x1="870" y1="158" x2="1145" y2="158" stroke="#e4c58a" stroke-width="8" />
+              <rect x="0" y="0" width="235" height="460" fill="url(#woodGrad)" />
+              <rect x="220" y="0" width="18" height="460" fill="#32190d" />
+              <rect x="290" y="210" width="600" height="260" rx="125" fill="#efe9dc" stroke="#3c2b20" stroke-width="5" />
+              <path d="M455 470 Q590 430 730 470 L785 650 L405 650 Z" fill="#f3c563" stroke="#3c2b20" stroke-width="5" />
+              <path d="M350 565 Q610 535 1200 555 L1200 650 L320 650 Z" fill="#344978" stroke="#1f2c47" stroke-width="5" />
+              <path d="M685 468 Q940 455 1200 485 L1200 565 L675 565 Z" fill="url(#blanketGrad)" stroke="#3c2b20" stroke-width="4.5" />
+              <rect x="556" y="425" width="68" height="58" rx="22" fill="#e6bc96" stroke="#3c2b20" stroke-width="4.5" />
+              <ellipse cx="590" cy="348" rx="102" ry="112" fill="#e6bc96" stroke="#3c2b20" stroke-width="5" />
+              <path d="M486 355 C484 238, 535 218, 592 218 C652 218, 696 242, 694 356 C678 302, 646 276, 594 274 C544 272, 508 298, 486 355 Z" fill="#2d2019" stroke="#1e140f" stroke-width="5" />
+              <path d="M487 348 Q514 295 554 278 L536 332 Q504 345 487 348 Z" fill="#2d2019" />
+              <path d="M518 322 Q546 310 572 322" fill="none" stroke="#2d2019" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M608 322 Q634 310 662 322" fill="none" stroke="#2d2019" stroke-width="4.5" stroke-linecap="round" />
+              <ellipse cx="545" cy="348" rx="12" ry="10" fill="#2b1d17" /><circle cx="549" cy="344" r="4" fill="#fffdf7" />
+              <ellipse cx="635" cy="348" rx="12" ry="10" fill="#2b1d17" /><circle cx="639" cy="344" r="4" fill="#fffdf7" />
+              <rect x="513" y="325" width="64" height="48" rx="13" fill="rgba(255,255,255,0.12)" stroke="#1f1c20" stroke-width="7" />
+              <rect x="603" y="325" width="64" height="48" rx="13" fill="rgba(255,255,255,0.12)" stroke="#1f1c20" stroke-width="7" />
+              <line x1="577" y1="347" x2="603" y2="347" stroke="#1f1c20" stroke-width="6.5" />
+              <path d="M565 415 Q590 432 615 415" fill="none" stroke="#5d3b2b" stroke-width="4" stroke-linecap="round" />
+              <rect x="526" y="498" width="128" height="46" rx="22" fill="#e6bc96" stroke="#3c2b20" stroke-width="4.5" />
+              <g transform="translate(465, 535) rotate(-6)">
+                <rect x="0" y="0" width="215" height="54" rx="14" fill="#18202c" stroke="#0c1017" stroke-width="4" />
+                <rect x="14" y="10" width="126" height="34" rx="6" fill="#2e527a" />
+              </g>
+            </svg>
+            <div class="sun-wash"></div><div class="dust-layer"></div>
+            <div class="eyelid-top"></div><div class="eyelid-bottom"></div>
+          </div>
+          <div class="caption-pill">Despertando...</div>
+        </div>
+
+        <div class="scene" data-scene="1">
+          <div class="phone">
+            <div class="phone-lock">
+              <div class="lock-time">9:23</div><div class="lock-date">Domingo</div><div class="full-moon"></div>
+              <div class="lock-notif"><span>💝</span><div><strong style="color:#fff">3 mensajes nuevos</strong><br /><span style="color:#94a3b8">🎤 Audio</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="2">
+          <div class="phone">
+            <div class="wa-screen">
+              <div class="wa-top"><span>WhatsApp</span><span style="color:#94a3b8;font-size:0.85rem">9:23</span></div>
+              <div class="wa-row pinned"><div class="wa-dp">💝</div><div class="wa-meta"><div class="wa-name-row"><span>💝</span><span class="wa-time">9:23</span></div><div class="wa-sub-row"><span>🎤 Audio (0:14)</span><span class="wa-badge">3</span></div></div></div>
+              <div class="wa-row generic"><div class="wa-dp gray"></div><div class="wa-meta"><div class="wa-name-row"><span>Chat genérico</span></div><div class="wa-sub-row"><span>Mensaje oculto</span></div></div></div>
+              <div class="wa-row generic"><div class="wa-dp gray"></div><div class="wa-meta"><div class="wa-name-row"><span>Chat genérico</span></div><div class="wa-sub-row"><span>Mensaje oculto</span></div></div></div>
+              <div class="wa-msg-bubble"><span>💝</span><span>holaaaaa, y mis floreees????</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene" data-scene="3">
+          <div class="frame-card">
+            <svg class="ken-burns-art pan-wake" viewBox="0 0 1200 650" xmlns="http://www.w3.org/2000/svg">
+              <rect width="1200" height="650" fill="url(#wallGrad)" />
+              <rect x="870" y="36" width="275" height="245" rx="18" fill="#fff4d2" opacity="0.72" />
+              <line x1="1007" y1="36" x2="1007" y2="281" stroke="#e4c58a" stroke-width="8" />
+              <line x1="870" y1="158" x2="1145" y2="158" stroke="#e4c58a" stroke-width="8" />
+              <rect x="0" y="0" width="235" height="460" fill="url(#woodGrad)" />
+              <rect x="220" y="0" width="18" height="460" fill="#32190d" />
+              <rect x="290" y="210" width="600" height="260" rx="125" fill="#efe9dc" stroke="#3c2b20" stroke-width="5" />
+              <path d="M455 470 Q590 430 730 470 L785 650 L405 650 Z" fill="#f3c563" stroke="#3c2b20" stroke-width="5" />
+              <path d="M350 565 Q610 535 1200 555 L1200 650 L320 650 Z" fill="#344978" stroke="#1f2c47" stroke-width="5" />
+              <path d="M685 468 Q940 455 1200 485 L1200 565 L675 565 Z" fill="url(#blanketGrad)" stroke="#3c2b20" stroke-width="4.5" />
+              <rect x="556" y="425" width="68" height="58" rx="22" fill="#e6bc96" stroke="#3c2b20" stroke-width="4.5" />
+              <ellipse cx="590" cy="348" rx="102" ry="112" fill="#e6bc96" stroke="#3c2b20" stroke-width="5" />
+              <path d="M486 355 C484 238, 535 218, 592 218 C652 218, 696 242, 694 356 C678 302, 646 276, 594 274 C544 272, 508 298, 486 355 Z" fill="#2d2019" stroke="#1e140f" stroke-width="5" />
+              <path d="M487 348 Q514 295 554 278 L536 332 Q504 345 487 348 Z" fill="#2d2019" />
+              <path d="M518 322 Q546 310 572 322" fill="none" stroke="#2d2019" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M608 322 Q634 310 662 322" fill="none" stroke="#2d2019" stroke-width="4.5" stroke-linecap="round" />
+              <ellipse cx="545" cy="348" rx="12" ry="10" fill="#2b1d17" /><circle cx="549" cy="344" r="4" fill="#fffdf7" />
+              <ellipse cx="635" cy="348" rx="12" ry="10" fill="#2b1d17" /><circle cx="639" cy="344" r="4" fill="#fffdf7" />
+              <rect x="513" y="325" width="64" height="48" rx="13" fill="rgba(255,255,255,0.12)" stroke="#1f1c20" stroke-width="7" />
+              <rect x="603" y="325" width="64" height="48" rx="13" fill="rgba(255,255,255,0.12)" stroke="#1f1c20" stroke-width="7" />
+              <line x1="577" y1="347" x2="603" y2="347" stroke="#1f1c20" stroke-width="6.5" />
+              <path d="M562 418 Q590 438 618 418" fill="none" stroke="#5d3b2b" stroke-width="4.2" stroke-linecap="round" />
+            </svg>
+            <div class="sun-wash"></div>
+            <div class="thought-bubble-float">
+              <div class="thought-cloud-icons">
+                <span>💸</span><span>✈️</span>
+                <span class="es-flag-mini"><span></span><span></span><span></span></span>
+                <span>🌷</span>
+              </div>
+              <div class="thought-trail"><span></span><span></span></div>
+            </div>
+          </div>
+          <button class="start-trip-btn" id="enter-globe-btn">Ayudame a conseguir tus flores &lt;3</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL IZQUIERDO -->
+    <aside class="side-left">
+      <div class="place-photo" id="place-photo"></div>
+      <div class="side-country" id="side-country">Trujillo, Perú</div>
+      <p class="side-reason" id="side-reason"></p>
+    </aside>
+
+    <!-- PANEL DERECHO: CANASTA VECTORIAL -->
+    <aside class="side-right">
+      <div class="basket-svg-wrap" id="basket-svg-wrap"></div>
+    </aside>
+
+    <!-- GLOBO 3D -->
+    <div id="globe"></div>
+
+    <!-- HUD INFERIOR -->
+    <div class="hud" id="hud">
+      <div class="flower-tag" id="flower-tag">ORIGEN</div>
+      <div class="title" id="level-title">Trujillo, Perú</div>
+      <p class="desc" id="level-desc"></p>
+
+      <div id="game-area"></div>
+      <div class="hint-box" id="hint-box"></div>
+
+      <div class="actions">
+        <span class="status" id="status-text">Resuelve el reto para sumar la flor a la canasta.</span>
+        <button class="btn btn-next" id="next-btn" disabled>Siguiente destino</button>
+      </div>
+    </div>
+
+    <!-- MODAL FINAL CERRABLE -->
+    <div id="bouquet-modal" role="dialog" aria-modal="true">
+      <div class="bouquet-card">
+        <h2 class="bouquet-title">RAMO DE FLORES</h2>
+        <p class="bouquet-sub">Cada flor tiene su historia...
+Un tulipán para comenzar, otro para recordar, lirios que nos llevan por Italia y Francia, rosas que nos acercan al final y azahar para recibirnos en Sevilla. Espero te hayan gustado.</p>
+        <div class="bouquet-stage" id="bouquet-stage"></div>
+        <button class="btn btn-next" id="close-bouquet-btn">Cerrar</button>
+      </div>
+    </div>
+
+    <script type="module">
+      import * as THREE from 'three';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+      // ===================== 1. INTRO =====================
+      const introOverlay = document.getElementById('intro-overlay');
+      const scenes = Array.from(document.querySelectorAll('.scene'));
+      let introIdx = 0;
+      const introTimer = setInterval(() => {
+        if (introIdx < scenes.length - 1) {
+          introIdx += 1;
+          scenes.forEach((s, i) => s.classList.toggle('active', i === introIdx));
+        } else {
+          clearInterval(introTimer);
+        }
+      }, 4400);
+
+      document.getElementById('enter-globe-btn').addEventListener('click', () => {
+        clearInterval(introTimer);
+        introOverlay.classList.add('hidden');
+      });
+
+      // ===================== 2. AUDIO LUNA (./audio/luna.mp4 @ 0:38) =====================
+      const lunaAudio = new Audio('./audio/luna.mp4');
+      lunaAudio.preload = 'metadata';
+      lunaAudio.volume = 0.85;
+
+      function playLunaMelody() {
+        const startAt = 38;
+        const jumpAndPlay = () => {
+          try { lunaAudio.currentTime = startAt; } catch (_) {}
+          lunaAudio.play().catch(() => {
+            hintBox.textContent = 'Pista musical (Luna — Zoé): no se pudo reproducir ./audio/luna.mp4 desde el servidor local.';
+          });
+        };
+        if (lunaAudio.readyState >= 1) jumpAndPlay();
+        else {
+          lunaAudio.addEventListener('loadedmetadata', jumpAndPlay, { once: true });
+          lunaAudio.load();
+        }
+      }
+
+      function stopLunaMelody() {
+        lunaAudio.pause();
+        try { lunaAudio.currentTime = 0; } catch (_) {}
+      }
+
+      // ===================== 3. FLORES VECTORIALES (CANASTA) =====================
+      function flowerHeadOnly(kind) {
+        if (kind === 'tulip_rose') {
+          return `
+            <path d="M-15 -14 C-18 4, -7 12, 0 12 C7 12, 18 4, 15 -14 L8 -4 L0 -18 L-8 -4 Z" fill="#fb7185" stroke="#9f1239" stroke-width="1.6"/>
+            <path d="M-10 8 Q-22 18 -12 24 Q-4 20 0 12" fill="#22c55e"/>
+          `;
+        }
+        if (kind === 'tulip_coral') {
+          return `
+            <path d="M-15 -14 C-18 4, -7 12, 0 12 C7 12, 18 4, 15 -14 L8 -4 L0 -18 L-8 -4 Z" fill="#f97316" stroke="#9a3412" stroke-width="1.6"/>
+            <path d="M10 8 Q22 18 12 24 Q4 20 0 12" fill="#16a34a"/>
+          `;
+        }
+        if (kind === 'lily') {
+          return `
+            <path d="M0 4 L-18 -14 L-6 -4 L0 -24 L6 -4 L18 -14 L8 6 L14 18 L0 10 L-14 18 L-8 6 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+            <circle cx="0" cy="-2" r="4.5" fill="#ea580c"/>
+          `;
+        }
+        if (kind === 'muguet') {
+          return `
+            <path d="M-14 16 Q-4 4 10 -12" fill="none" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+            <path d="M-12 -2 C-17 -2 -18 6 -12 8 C-7 8 -7 -2 -12 -2 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+            <path d="M-1 -10 C-6 -10 -7 -2 -1 0 C4 0 4 -10 -1 -10 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+            <path d="M10 -18 C5 -18 4 -10 10 -8 C15 -8 15 -18 10 -18 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+          `;
+        }
+        if (kind === 'rose') {
+          return `
+            <circle cx="0" cy="-2" r="14" fill="#e11d48" stroke="#881337" stroke-width="1.6"/>
+            <path d="M-9 -3 C-9 -12 9 -12 9 -3 C9 5 -9 5 -9 -3 Z" fill="#fb7185"/>
+            <path d="M-4 -3 C-4 -8 4 -8 4 -3 C4 2 -4 2 -4 -3 Z" fill="#ffe4e6"/>
+          `;
+        }
+        return `
+          <circle cx="0" cy="-10" r="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.3"/>
+          <circle cx="-9" cy="-2" r="6.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+          <circle cx="9" cy="-2" r="6.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+          <circle cx="-5" cy="7" r="6.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+          <circle cx="5" cy="7" r="6.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3"/>
+          <circle cx="0" cy="-1" r="4" fill="#f59e0b"/>
+        `;
+      }
+
+      function flowerInBasket(kind, x, y, rot, delayMs) {
+        return `
+          <g transform="translate(${x} ${y}) rotate(${rot})">
+            <line x1="0" y1="6" x2="0" y2="48" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+            <g>
+              <animateTransform attributeName="transform" type="scale" values="0.2;1.12;1" dur="0.45s" begin="${delayMs}ms" fill="freeze"/>
+              ${flowerHeadOnly(kind)}
+            </g>
+          </g>
+        `;
+      }
+
+      // ===================== 4. NIVELES =====================
+      const LEVELS = [
+        {
+          name: 'Trujillo, Perú', iso2: 'PE', countryKeys: ['peru', 'perú'], flag: 'PE',
+          photoUrl: './img/trujillo.jpg', flowerKind: 'tulip_rose',
+          flower: '· Origen',
+          reason: 'Nuestro viaje empieza aquí, con una flor que no sabe lo lejos que va a llegar.',
+          lat: -8.1116, lon: -79.0287,
+          gameType: 'wordle', word: 'TULIPAN',
+          prompt: 'Escribe la flor que nos llevaremos de aquí.'
+        },
+        {
+          name: 'Keukenhof, Países Bajos', iso2: 'NL', countryKeys: ['netherlands', 'paises bajos', 'países bajos'], flag: 'NL',
+          photoUrl: './img/keukenhof.jpg', flowerKind: 'tulip_coral',
+          flower: 'Tulipanes de Keukenhof',
+          reason: 'Entre todos estos tulipanes, uno de ellos sera para nuestro ramo de flores.',
+          lat: 52.2700, lon: 4.5460,
+          gameType: 'riddle_luna', answers: ['luna'],
+          prompt: 'Camino de espaldas mirando siempre al mismo rostro, freno el giro de mi madre mientras huyo de ella un suspiro cada año, y llevo en mi pecho mares secos bautizados con calma y crisis. ¿Quien soy?',
+          hint: 'Es el nombre de esta canción :D'
+        },
+        {
+          name: 'Florencia, Italia', iso2: 'IT', countryKeys: ['italy', 'italia'], flag: 'IT',
+          photoUrl: './img/florencia.jpg', flowerKind: 'lily',
+          flower: 'Florencia',
+          reason: 'Lirios en una ciudad bellizima, no podia faltar en nuestro ramooo.',
+          lat: 43.7696, lon: 11.2558,
+          gameType: 'anagram', word: 'LIRIOS',
+          prompt: 'Arrastra las letras para formar la palabra.'
+        },
+        {
+          name: 'Valle del Loira, Francia', iso2: 'FR', countryKeys: ['france', 'francia'], flag: 'FR',
+          photoUrl: './img/loira.jpg', flowerKind: 'muguet',
+          flower: 'Lirios del valle (muguet)',
+          reason: 'Discretas y delicadas, estas pequeñas campanas esconden una belleza que no necesita llamar la atención',
+          lat: 47.3941, lon: 0.6848,
+          gameType: 'choice', answers: ['valle'],
+          options: ['MONTE', 'VALLE', 'RIO'],
+          prompt: 'Completa el nombre del lugar francés de los lirios del valle.'
+        },
+        {
+          name: 'Kazanlak, Bulgaria', iso2: 'BG', countryKeys: ['bulgaria'], flag: 'BG',
+          photoUrl: './img/kazanlak.jpg', flowerKind: 'rose',
+          flower: 'Rosas de Kazanlak',
+          reason: 'Desde el corazón del valle de las rosas llega una de las flores más especiales de este recorrido. Ya casi estamos',
+          lat: 42.6194, lon: 25.3930,
+          gameType: 'lock', answers: ['sevilla'],
+          prompt: 'Escribe la ciudad de destino al cual iran estas flores.'
+        },
+        {
+          name: 'Sevilla, España', iso2: 'ES', countryKeys: ['spain', 'espana', 'españa'], flag: 'ES',
+          photoUrl: './img/sevilla.jpg', flowerKind: 'azahar',
+          flower: 'Azahar de Sevilla',
+          reason: 'Llegamos a Sevilla con todas las flores reunidas para tu ramo mi amooor.',
+          lat: 37.3891, lon: -5.9845,
+          gameType: 'done'
+        }
+      ];
+
+      // ===================== 5. ESCENA THREE.JS =====================
+      const container = document.getElementById('globe');
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true; controls.enablePan = false;
+      controls.minDistance = 2.05; controls.maxDistance = 6.5;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+      const dirLight = new THREE.DirectionalLight(0xfff4d6, 1.8);
+      dirLight.position.set(5, 3, 5);
+      scene.add(dirLight);
+
+      const starGeo = new THREE.BufferGeometry();
+      const starPos = new Float32Array(1200 * 3);
+      for (let i = 0; i < starPos.length; i++) starPos[i] = (Math.random() - 0.5) * 45;
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.05 }));
+      scene.add(stars);
+
+      const radius = 1.5;
+      const earthTex = new THREE.TextureLoader().load('https://unpkg.com/three-globe@2.31.1/example/img/earth-blue-marble.jpg');
+      const earth = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 64), new THREE.MeshStandardMaterial({ map: earthTex, roughness: 0.78 }));
+      scene.add(earth);
+
+      // ===================== 6. BANDERAS (SIN COLONIAS) =====================
+      const overlayCanvas = document.createElement('canvas');
+      overlayCanvas.width = 4096; overlayCanvas.height = 2048;
+      const overlayCtx = overlayCanvas.getContext('2d');
+      const overlayTex = new THREE.CanvasTexture(overlayCanvas);
+      overlayTex.colorSpace = THREE.SRGBColorSpace; overlayTex.anisotropy = 8;
+      const overlaySphere = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 1.005, 72, 72),
+        new THREE.MeshBasicMaterial({ map: overlayTex, transparent: true, depthWrite: false })
+      );
+      scene.add(overlaySphere);
+
+      let worldFeatures = [];
+      const paintedFlags = new Set(['PE']);
+
+      function isMainlandPolygon(flagCode, poly) {
+        const ring = poly[0];
+        if (!ring || ring.length === 0) return false;
+        let sumLon = 0, sumLat = 0;
+        for (const [lon, lat] of ring) { sumLon += lon; sumLat += lat; }
+        const avgLon = sumLon / ring.length, avgLat = sumLat / ring.length;
+        if (flagCode === 'FR') return avgLat > 35 && avgLon > -10 && avgLon < 15;
+        if (flagCode === 'ES') return avgLat > 34 && avgLon > -12 && avgLon < 6;
+        if (flagCode === 'NL') return avgLat > 49 && avgLon > 2 && avgLon < 9;
+        if (flagCode === 'IT') return avgLat > 35 && avgLon > 5 && avgLon < 20;
+        if (flagCode === 'BG') return avgLat > 40 && avgLon > 21 && avgLon < 30;
+        if (flagCode === 'PE') return avgLat > -22 && avgLat < 2 && avgLon > -85 && avgLon < -67;
+        return true;
+      }
+
+      function getMainPolygons(feature, flagCode) {
+        const geom = feature.geometry;
+        if (!geom) return [];
+        const rawPolys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : [];
+        if (!flagCode) return rawPolys;
+        const filtered = rawPolys.filter((p) => isMainlandPolygon(flagCode, p));
+        return filtered.length > 0 ? filtered : rawPolys;
+      }
+
+      function drawFlagFitted(ctx, code, x, y, w, h) {
+        if (code === 'ES') {
+          ctx.fillStyle = '#c60b1e'; ctx.fillRect(x, y, w, h * 0.30);
+          ctx.fillStyle = '#ffc400'; ctx.fillRect(x, y + h * 0.30, w, h * 0.40);
+          ctx.fillStyle = '#c60b1e'; ctx.fillRect(x, y + h * 0.70, w, h * 0.30);
+        } else if (code === 'NL') {
+          ctx.fillStyle = '#ae1c28'; ctx.fillRect(x, y, w, h * 0.34);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y + h * 0.34, w, h * 0.32);
+          ctx.fillStyle = '#21468b'; ctx.fillRect(x, y + h * 0.66, w, h * 0.34);
+        } else if (code === 'IT') {
+          ctx.fillStyle = '#009246'; ctx.fillRect(x, y, w / 3, h);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(x + w / 3, y, w / 3, h);
+          ctx.fillStyle = '#ce2b37'; ctx.fillRect(x + (2 * w) / 3, y, w / 3, h);
+        } else if (code === 'FR') {
+          ctx.fillStyle = '#0055a4'; ctx.fillRect(x, y, w / 3, h);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(x + w / 3, y, w / 3, h);
+          ctx.fillStyle = '#ef4135'; ctx.fillRect(x + (2 * w) / 3, y, w / 3, h);
+        } else if (code === 'BG') {
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, w, h / 3);
+          ctx.fillStyle = '#00966e'; ctx.fillRect(x, y + h / 3, w, h / 3);
+          ctx.fillStyle = '#d62612'; ctx.fillRect(x, y + (2 * h) / 3, w, h / 3);
+        } else if (code === 'PE') {
+          ctx.fillStyle = '#d91023'; ctx.fillRect(x, y, w / 3, h);
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(x + w / 3, y, w / 3, h);
+          ctx.fillStyle = '#d91023'; ctx.fillRect(x + (2 * w) / 3, y, w / 3, h);
+        }
+      }
+
+      function computePolysBounds(polygons, cw, ch) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const poly of polygons) for (const ring of poly) for (const [lon, lat] of ring) {
+          const x = ((lon + 180) / 360) * cw, y = ((90 - lat) / 180) * ch;
+          if (x < minX) minX = x; if (y < minY) minY = y; if (x > maxX) maxX = x; if (y > maxY) maxY = y;
+        }
+        return { x: minX, y: minY, w: Math.max(12, maxX - minX), h: Math.max(12, maxY - minY) };
+      }
+
+      function buildPolysPath(ctx, polygons, cw, ch) {
+        ctx.beginPath();
+        for (const poly of polygons) for (const ring of poly) {
+          if (!ring || ring.length === 0) continue;
+          let prevLon = ring[0][0];
+          ctx.moveTo(((prevLon + 180) / 360) * cw, ((90 - ring[0][1]) / 180) * ch);
+          for (let i = 1; i < ring.length; i++) {
+            const [lon, lat] = ring[i];
+            const x = ((lon + 180) / 360) * cw, y = ((90 - lat) / 180) * ch;
+            if (Math.abs(lon - prevLon) > 180) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            prevLon = lon;
+          }
+          ctx.closePath();
+        }
+      }
+
+      function matchFeatureForLevel(lvl) {
+        return worldFeatures.find((f) => {
+          const props = f.properties || {};
+          const iso = String(props.ISO_A2 || props.iso_a2 || props.WB_A2 || '').toUpperCase();
+          if (iso === lvl.iso2) return true;
+          const name = String(props.NAME || props.ADMIN || props.name || props.NAME_EN || '').toLowerCase();
+          return lvl.countryKeys.some((k) => name.includes(k));
+        });
+      }
+
+      function redrawCountryFlags() {
+        const cw = overlayCanvas.width, ch = overlayCanvas.height;
+        overlayCtx.clearRect(0, 0, cw, ch);
+        overlayCtx.save(); overlayCtx.lineWidth = 1.4; overlayCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        for (const f of worldFeatures) {
+          const polys = getMainPolygons(f, null);
+          if (!polys.length) continue;
+          buildPolysPath(overlayCtx, polys, cw, ch); overlayCtx.stroke();
+        }
+        overlayCtx.restore();
+
+        for (const lvl of LEVELS) {
+          if (!paintedFlags.has(lvl.flag)) continue;
+          const matched = matchFeatureForLevel(lvl);
+          if (!matched) continue;
+          const polys = getMainPolygons(matched, lvl.flag);
+          if (!polys.length) continue;
+          const b = computePolysBounds(polys, cw, ch);
+
+          overlayCtx.save(); buildPolysPath(overlayCtx, polys, cw, ch); overlayCtx.clip('evenodd');
+          overlayCtx.globalAlpha = 0.96; drawFlagFitted(overlayCtx, lvl.flag, b.x, b.y, b.w, b.h); overlayCtx.restore();
+
+          overlayCtx.save(); buildPolysPath(overlayCtx, polys, cw, ch);
+          overlayCtx.lineWidth = 3.5; overlayCtx.strokeStyle = '#ffd166'; overlayCtx.stroke(); overlayCtx.restore();
+        }
+        overlayTex.needsUpdate = true;
+      }
+
+      fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson')
+        .then((r) => r.json()).then((d) => { worldFeatures = d.features || []; redrawCountryFlags(); }).catch(() => {});
+
+      // ===================== 7. PIN, AVIÓN Y VUELO =====================
+      function latLonToVec3(lat, lon, r) {
+        const phi = (90 - lat) * (Math.PI / 180), theta = (lon + 180) * (Math.PI / 180);
+        return new THREE.Vector3(-r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+      }
+
+      function createRedLocationPin() {
+        const pin = new THREE.Group();
+        const redMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.3, metalness: 0.15 });
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 16), redMat); head.position.y = 0.045; pin.add(head);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.04, 16), redMat); cone.rotation.x = Math.PI; cone.position.y = 0.02; pin.add(cone);
+        return pin;
+      }
+
+      const levelPoints = LEVELS.map((lvl) => {
+        const pos = latLonToVec3(lvl.lat, lvl.lon, radius * 1.006);
+        return { pos, normal: pos.clone().normalize() };
+      });
+      const activePin = createRedLocationPin(); scene.add(activePin);
+
+      function placePinAt(index, visible) {
+        const pt = levelPoints[index];
+        activePin.position.copy(pt.pos);
+        activePin.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pt.normal);
+        activePin.visible = visible;
+      }
+
+      function createRealisticAirplane() {
+        const plane = new THREE.Group();
+        const hullMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.35 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.35, metalness: 0.2 });
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.048, 12), hullMat); body.rotation.x = Math.PI / 2; plane.add(body);
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.006, 0.014, 12), hullMat); nose.rotation.x = Math.PI / 2; nose.position.z = 0.031; plane.add(nose);
+        const wings = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.0022, 0.015), hullMat); wings.position.set(0, 0, 0.003); plane.add(wings);
+        const vTail = new THREE.Mesh(new THREE.BoxGeometry(0.0022, 0.015, 0.011), trimMat); vTail.position.set(0, 0.0095, -0.027); plane.add(vTail);
+        return plane;
+      }
+      const airplane = createRealisticAirplane(); scene.add(airplane);
+
+      function sampleArcPoints(p1, p2, segments = 200) {
+        const v1 = p1.clone().normalize(), v2 = p2.clone().normalize(), angle = v1.angleTo(v2), points = [];
+        for (let i = 0; i <= segments; i++) {
+          const t = i / segments, sinA = Math.sin(angle) || 1;
+          const dir = v1.clone().multiplyScalar(Math.sin((1 - t) * angle) / sinA).add(v2.clone().multiplyScalar(Math.sin(t * angle) / sinA)).normalize();
+          points.push(dir.multiplyScalar(radius * 1.008 + Math.sin(t * Math.PI) * 0.42));
+        }
+        return { points, angle };
+      }
+
+      function orientAirplaneToward(pos, lookTarget, normal) {
+        airplane.position.copy(pos);
+        const forward = lookTarget.clone().sub(pos);
+        if (forward.lengthSq() < 1e-9) return;
+        forward.normalize();
+        const right = new THREE.Vector3().crossVectors(normal, forward);
+        if (right.lengthSq() < 1e-9) right.set(1, 0, 0); else right.normalize();
+        const up = new THREE.Vector3().crossVectors(forward, right).normalize();
+        airplane.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, forward));
+      }
+
+      let activeFlight = null;
+      function startFlight(fromIdx, toIdx, onArrive) {
+        placePinAt(fromIdx, false);
+        const { points: allPoints, angle } = sampleArcPoints(levelPoints[fromIdx].pos, levelPoints[toIdx].pos, 200);
+        const duration = Math.max(2600, Math.min(6200, Math.round(angle * 3500)));
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([allPoints[0]]), new THREE.LineBasicMaterial({ color: 0xffd166 }));
+        scene.add(line);
+        activeFlight = { allPoints, line, startTime: performance.now(), duration, onArrive };
+      }
+
+      // ===================== 8. ESTADO, CANASTA, RETOS Y RAMO FINAL =====================
+      let currentIndex = 0, levelCompleted = false, isTransitioning = false;
+      const collected = new Set();
+
+      const hud = document.getElementById('hud');
+      const placePhoto = document.getElementById('place-photo');
+      const sideCountry = document.getElementById('side-country');
+      const sideReason = document.getElementById('side-reason');
+      const basketWrap = document.getElementById('basket-svg-wrap');
+      const flowerTag = document.getElementById('flower-tag');
+      const levelTitle = document.getElementById('level-title');
+      const levelDesc = document.getElementById('level-desc');
+      const gameArea = document.getElementById('game-area');
+      const hintBox = document.getElementById('hint-box');
+      const statusText = document.getElementById('status-text');
+      const nextBtn = document.getElementById('next-btn');
+      const bouquetModal = document.getElementById('bouquet-modal');
+      const bouquetStage = document.getElementById('bouquet-stage');
+
+      const targetCamPos = new THREE.Vector3(), targetLookAt = new THREE.Vector3();
+
+      function renderPlacePhoto(lvl) {
+        placePhoto.innerHTML = `<img src="${lvl.photoUrl}" alt="${lvl.name}" loading="lazy" />`;
+        const img = placePhoto.querySelector('img');
+        img.addEventListener('error', () => {
+          placePhoto.innerHTML = `
+            <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+              <rect width="320" height="140" fill="#1e293b" />
+              <text x="160" y="74" text-anchor="middle" fill="#ffd166" font-size="13" font-family="system-ui">${lvl.name}</text>
+            </svg>
+          `;
+        });
+      }
+
+      function renderBasket() {
+        const coords = [
+          { x: 58, y: 74, r: -18 },
+          { x: 89, y: 64, r: -8 },
+          { x: 120, y: 58, r: 0 },
+          { x: 151, y: 64, r: 8 },
+          { x: 182, y: 74, r: 18 },
+          { x: 120, y: 46, r: 0 }
+        ];
+        const flowersSvg = LEVELS.map((lvl, idx) => {
+          if (!collected.has(idx)) return '';
+          const c = coords[idx];
+          return flowerInBasket(lvl.flowerKind, c.x, c.y, c.r, idx * 80);
+        }).join('');
+
+        basketWrap.innerHTML = `
+          <svg viewBox="0 0 240 176" xmlns="http://www.w3.org/2000/svg">
+            <path d="M56 98 Q120 22 184 98" fill="none" stroke="#9a5b2c" stroke-width="8" stroke-linecap="round"/>
+            <ellipse cx="120" cy="96" rx="76" ry="18" fill="#2b160b"/>
+            ${flowersSvg}
+            <path d="M36 95 L204 95 L180 157 Q120 169 60 157 Z" fill="#b46b34" stroke="#5c3214" stroke-width="4"/>
+            <rect x="30" y="87" width="180" height="16" rx="8" fill="#d98f4e" stroke="#5c3214" stroke-width="3.5"/>
+            <path d="M58 113 L182 113 M70 129 L170 129 M84 145 L156 145" stroke="#7d441b" stroke-width="3" stroke-dasharray="10 7"/>
+            <path d="M88 95 L80 159 M120 95 L120 163 M152 95 L160 159" stroke="#7d441b" stroke-width="3"/>
+          </svg>
+        `;
+      }
+
+      function renderBouquetModal() {
+        bouquetStage.innerHTML = `<img class="bouquet-img" src="./img/ramo.png" alt="Ramo completo para Sevilla" />`;
+        const img = bouquetStage.querySelector('img');
+        img.addEventListener('error', () => {
+          const stems = [
+            { x1: 270, y1: 205, x2: 155, y2: 105 },
+            { x1: 270, y1: 205, x2: 208, y2: 86 },
+            { x1: 270, y1: 205, x2: 270, y2: 72 },
+            { x1: 270, y1: 205, x2: 332, y2: 86 },
+            { x1: 270, y1: 205, x2: 385, y2: 105 },
+            { x1: 270, y1: 205, x2: 270, y2: 126 }
+          ];
+          const items = [
+            { k: 'tulip_rose', x: 155, y: 105, r: -24, d: 80 },
+            { k: 'tulip_coral', x: 208, y: 86, r: -10, d: 180 },
+            { k: 'lily', x: 270, y: 72, r: 0, d: 280 },
+            { k: 'muguet', x: 332, y: 86, r: 12, d: 380 },
+            { k: 'rose', x: 385, y: 105, r: 22, d: 480 },
+            { k: 'azahar', x: 270, y: 126, r: 0, d: 580 }
+          ];
+          bouquetStage.innerHTML = `
+            <svg viewBox="0 0 540 270" xmlns="http://www.w3.org/2000/svg">
+              <g stroke="#22c55e" stroke-width="6" stroke-linecap="round">
+                ${stems.map((s) => `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}"/>`).join('')}
+              </g>
+              ${items.map((it) => `
+                <g transform="translate(${it.x} ${it.y}) rotate(${it.r})">
+                  <g>
+                    <animateTransform attributeName="transform" type="scale" values="0.15;1.45;1.32" dur="0.55s" begin="${it.d}ms" fill="freeze"/>
+                    ${flowerHeadOnly(it.k)}
+                  </g>
+                </g>
+              `).join('')}
+              <path d="M205 190 L335 190 L302 256 L238 256 Z" fill="#fef3c7" stroke="#eab308" stroke-width="3"/>
+              <rect x="242" y="186" width="56" height="16" rx="8" fill="#fb7185"/>
+            </svg>
+          `;
+        });
+      }
+
+      function markCollected(index) {
+        collected.add(index);
+        renderBasket();
+        levelCompleted = true;
+        nextBtn.disabled = false;
+        statusText.textContent = 'Muyyyyy biennnn';
+        statusText.className = 'status ok';
+        if (LEVELS[index].gameType === 'riddle_luna') stopLunaMelody();
+      }
+
+      let activeWordleHandler = null;
+      let activeWordleClickHandler = null;
+
+      function clearWordleListener() {
+        if (activeWordleHandler) {
+          window.removeEventListener('keydown', activeWordleHandler);
+          activeWordleHandler = null;
+        }
+        if (activeWordleClickHandler) {
+          gameArea.removeEventListener('click', activeWordleClickHandler);
+          activeWordleClickHandler = null;
+        }
+      }
+
+      function renderChallenge(lvl) {
+        clearWordleListener();
+        hintBox.style.display = 'none';
+        hintBox.textContent = '';
+
+        if (lvl.gameType === 'done') {
+          markCollected(currentIndex);
+          gameArea.innerHTML = '';
+          return;
+        }
+
+        if (lvl.gameType === 'wordle') {
+          const maxRows = 4, len = lvl.word.length;
+          const guesses = [];
+          let currentGuess = '';
+
+          const submitGuess = () => {
+            if (currentGuess.length !== len) return;
+            guesses.push(currentGuess);
+            if (currentGuess === lvl.word) {
+              markCollected(currentIndex);
+              clearWordleListener();
+            } else if (guesses.length >= maxRows) {
+              statusText.textContent = `Pista: empieza con ${lvl.word[0]} y termina en ${lvl.word[len - 1]}.`;
+              guesses.shift();
+            }
+            currentGuess = '';
+            draw();
+          };
+
+          const draw = () => {
+            const rowsHtml = Array.from({ length: maxRows }, (_, r) => {
+              const g = guesses[r] || (r === guesses.length ? currentGuess : '');
+              const cells = Array.from({ length: len }, (_, c) => {
+                const ch = g[c] || '';
+                let cls = '';
+                if (r < guesses.length) {
+                  if (ch === lvl.word[c]) cls = 'ok';
+                  else if (lvl.word.includes(ch)) cls = 'near';
+                  else cls = 'miss';
+                }
+                return `<div class="wordle-cell ${cls}">${ch}</div>`;
+              }).join('');
+              return `<div class="wordle-row">${cells}</div>`;
+            }).join('');
+
+            const keyRows = [
+              'QWERTYUIOP'.split(''),
+              'ASDFGHJKL'.split(''),
+              ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK', 'OK']
+            ];
+            const keysHtml = keyRows.map((row) => `
+              <div class="wordle-key-row">
+                ${row.map((k) => {
+                  const label = k === 'BACK' ? '⌫' : k;
+                  const cls = k === 'BACK' || k === 'OK' ? 'w-key wide' : 'w-key';
+                  return `<button type="button" class="${cls}" data-k="${k}">${label}</button>`;
+                }).join('')}
+              </div>
+            `).join('');
+
+            gameArea.innerHTML = `<div class="wordle-board">${rowsHtml}</div><div class="wordle-keys">${keysHtml}</div>`;
+          };
+
+          activeWordleClickHandler = (e) => {
+            const btn = e.target.closest('.w-key');
+            if (!btn || levelCompleted || activeFlight) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const k = btn.dataset.k;
+            if (k === 'BACK') currentGuess = currentGuess.slice(0, -1);
+            else if (k === 'OK') submitGuess();
+            else if (currentGuess.length < len) currentGuess += k;
+            draw();
+          };
+          gameArea.addEventListener('click', activeWordleClickHandler);
+
+          activeWordleHandler = (e) => {
+            if (levelCompleted || activeFlight || !introOverlay.classList.contains('hidden')) return;
+            if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+            const key = e.key.toUpperCase();
+            if (key === 'BACKSPACE') currentGuess = currentGuess.slice(0, -1);
+            else if (key === 'ENTER') submitGuess();
+            else if (/^[A-Z]$/.test(key) && currentGuess.length < len) currentGuess += key;
+            draw();
+          };
+          window.addEventListener('keydown', activeWordleHandler);
+          draw();
+          return;
+        }
+
+        if (lvl.gameType === 'riddle_luna') {
+          gameArea.innerHTML = `
+            <div class="challenge">
+              <input id="riddle-input" type="text" placeholder="Escribe tu respuesta..." autocomplete="off" />
+              <button class="btn btn-hint" id="hint-btn">Pedir pista</button>
+              <button class="btn btn-check" id="riddle-ok">Resolver</button>
+            </div>
+          `;
+          document.getElementById('hint-btn').addEventListener('click', () => {
+            hintBox.style.display = 'block';
+            hintBox.textContent = lvl.hint;
+            playLunaMelody();
+          });
+          document.getElementById('riddle-ok').addEventListener('click', () => {
+            const val = document.getElementById('riddle-input').value.trim().toLowerCase();
+            if (lvl.answers.includes(val)) markCollected(currentIndex);
+            else statusText.textContent = 'Aún no... pide la pista musical.';
+          });
+          return;
+        }
+
+        if (lvl.gameType === 'anagram') {
+          const targetLetters = lvl.word.split('');
+          let slots = Array(targetLetters.length).fill(null);
+          let pool = targetLetters.map((ch, id) => ({ id, ch })).sort(() => Math.random() - 0.5);
+          let selected = null;
+          let dragged = null;
+
+          const drawAnagram = () => {
+            gameArea.innerHTML = `
+              <div class="anagram-slots">
+                ${slots.map((tile, sIdx) => `
+                  <div class="anagram-slot" data-slot="${sIdx}">
+                    ${tile ? `<div class="letter-tile ${selected?.source === 'slot' && selected.index === sIdx ? 'selected' : ''}" draggable="true" data-from="slot" data-idx="${sIdx}">${tile.ch}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="anagram-tray" id="anagram-pool">
+                ${pool.map((tile, pIdx) => `
+                  <div class="letter-tile ${selected?.source === 'pool' && selected.index === pIdx ? 'selected' : ''}" draggable="true" data-from="pool" data-idx="${pIdx}">${tile.ch}</div>
+                `).join('')}
+              </div>
+            `;
+
+            const placeIntoSlot = (source, idx, sIdx) => {
+              if (levelCompleted) return;
+              const incoming = source === 'pool' ? pool[idx] : slots[idx];
+              if (!incoming) return;
+              const prevInSlot = slots[sIdx];
+              if (source === 'pool') {
+                pool.splice(idx, 1);
+                if (prevInSlot) pool.push(prevInSlot);
+                slots[sIdx] = incoming;
+              } else {
+                slots[idx] = prevInSlot;
+                slots[sIdx] = incoming;
+              }
+            };
+
+            gameArea.querySelectorAll('.letter-tile').forEach((el) => {
+              const from = el.dataset.from;
+              const idx = Number(el.dataset.idx);
+              el.addEventListener('dragstart', () => { dragged = { from, idx }; el.classList.add('dragging'); });
+              el.addEventListener('dragend', () => { dragged = null; el.classList.remove('dragging'); });
+              el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (levelCompleted) return;
+                if (!selected) { selected = { source: from, index: idx }; drawAnagram(); }
+                else if (selected.source === from && selected.index === idx) { selected = null; drawAnagram(); }
+                else if (from === 'slot') { placeIntoSlot(selected.source, selected.index, idx); selected = null; drawAnagram(); checkSlots(); }
+                else { const tile = slots[idx]; if (tile) { slots[idx] = null; pool.push(tile); } selected = null; drawAnagram(); }
+              });
+            });
+
+            gameArea.querySelectorAll('.anagram-slot').forEach((slotEl) => {
+              const sIdx = Number(slotEl.dataset.slot);
+              slotEl.addEventListener('dragover', (e) => { e.preventDefault(); slotEl.classList.add('drag-over'); });
+              slotEl.addEventListener('dragleave', () => slotEl.classList.remove('drag-over'));
+              slotEl.addEventListener('drop', (e) => {
+                e.preventDefault(); slotEl.classList.remove('drag-over');
+                if (!dragged) return;
+                placeIntoSlot(dragged.from, dragged.idx, sIdx);
+                dragged = null; selected = null; drawAnagram(); checkSlots();
+              });
+            });
+
+            const poolEl = document.getElementById('anagram-pool');
+            poolEl.addEventListener('dragover', (e) => e.preventDefault());
+            poolEl.addEventListener('drop', (e) => {
+              e.preventDefault();
+              if (!dragged || dragged.from !== 'slot') return;
+              const tile = slots[dragged.idx];
+              if (tile) { slots[dragged.idx] = null; pool.push(tile); }
+              dragged = null; selected = null; drawAnagram();
+            });
+          };
+
+          const checkSlots = () => {
+            if (slots.every(Boolean) && slots.map((t) => t.ch).join('') === lvl.word) markCollected(currentIndex);
+          };
+          drawAnagram();
+          return;
+        }
+
+        if (lvl.gameType === 'choice') {
+          gameArea.innerHTML = `
+            <div class="challenge centered">
+              ${lvl.options.map((opt) => `<button class="btn btn-check opt-btn" data-v="${opt.toLowerCase()}">${opt}</button>`).join('')}
+            </div>
+          `;
+          gameArea.querySelectorAll('.opt-btn').forEach((b) => {
+            b.addEventListener('click', () => {
+              if (lvl.answers.includes(b.dataset.v)) markCollected(currentIndex);
+              else statusText.textContent = 'Intenta con otra opción.';
+            });
+          });
+          return;
+        }
+
+        if (lvl.gameType === 'lock') {
+          gameArea.innerHTML = `
+            <div class="challenge">
+              <input id="lock-input" type="text" placeholder="Ciudad final..." autocomplete="off" />
+              <button class="btn btn-check" id="lock-ok">Resolver</button>
+            </div>
+          `;
+          document.getElementById('lock-ok').addEventListener('click', () => {
+            const val = document.getElementById('lock-input').value.trim().toLowerCase();
+            if (lvl.answers.includes(val)) markCollected(currentIndex);
+            else statusText.textContent = 'Clave incorrecta (piensa en el sur de España).';
+          });
+        }
+      }
+
+      function focusCameraOn(index, distance = 3.6) {
+        targetCamPos.copy(levelPoints[index].normal).multiplyScalar(distance);
+        targetLookAt.set(0, 0, 0);
+        isTransitioning = true;
+      }
+
+      function renderLevel() {
+        hud.classList.remove('flying');
+        const lvl = LEVELS[currentIndex];
+        const isLast = currentIndex === LEVELS.length - 1;
+        levelCompleted = false;
+        nextBtn.disabled = true;
+        nextBtn.textContent = isLast ? 'Abrir ramo ❤️' : 'Siguiente destino';
+
+        renderPlacePhoto(lvl);
+        sideCountry.textContent = lvl.name;
+        sideReason.textContent = lvl.reason;
+
+        flowerTag.textContent = lvl.flower;
+        levelTitle.textContent = lvl.name;
+        levelDesc.textContent = isLast ? 'Completaste todo el viaje desde Trujillo hasta Sevilla, gracias por tu ayuda.' : lvl.prompt;
+        statusText.textContent = isLast ? 'Muyyyyy biennnn' : 'Adivina la palabra para agregar esta flor a la canasta.';
+        statusText.className = isLast ? 'status ok' : 'status';
+
+        renderChallenge(lvl);
+        renderBasket();
+
+        const pt = levelPoints[currentIndex];
+        const parkedPos = pt.pos.clone().addScaledVector(pt.normal, 0.015);
+        const nextPt = levelPoints[Math.min(currentIndex + 1, LEVELS.length - 1)];
+        orientAirplaneToward(parkedPos, nextPt.pos, pt.normal);
+        placePinAt(currentIndex, true);
+        focusCameraOn(currentIndex);
+      }
+
+      nextBtn.addEventListener('click', () => {
+        if (!levelCompleted || activeFlight) return;
+        stopLunaMelody();
+
+        if (currentIndex === LEVELS.length - 1) {
+          renderBouquetModal();
+          bouquetModal.classList.add('open');
+          return;
+        }
+
+        const fromIdx = currentIndex, toIdx = currentIndex + 1;
+        clearWordleListener();
+        hud.classList.add('flying');
+        startFlight(fromIdx, toIdx, () => {
+          currentIndex = toIdx;
+          paintedFlags.add(LEVELS[currentIndex].flag);
+          redrawCountryFlags();
+          renderLevel();
+        });
+      });
+
+      document.getElementById('close-bouquet-btn').addEventListener('click', () => {
+        bouquetModal.classList.remove('open');
+      });
+
+      camera.position.copy(levelPoints[0].normal).multiplyScalar(3.6);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      renderLevel();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+      });
+
+      (function animate(now = performance.now()) {
+        requestAnimationFrame(animate);
+        if (activeFlight) {
+          const t = Math.min((now - activeFlight.startTime) / activeFlight.duration, 1);
+          const totalPts = activeFlight.allPoints.length;
+          const idx = Math.min(totalPts - 1, Math.max(1, Math.floor(t * (totalPts - 1)) + 1));
+          activeFlight.line.geometry.dispose();
+          activeFlight.line.geometry = new THREE.BufferGeometry().setFromPoints(activeFlight.allPoints.slice(0, idx + 1));
+          const currentPos = activeFlight.allPoints[idx];
+          const normal = currentPos.clone().normalize();
+          orientAirplaneToward(currentPos, activeFlight.allPoints[Math.min(totalPts - 1, idx + 3)], normal);
+          controls.target.lerp(currentPos, 0.22);
+          targetCamPos.copy(normal).multiplyScalar(3.25);
+          camera.position.lerp(targetCamPos, 0.14);
+          if (t >= 1) { const cb = activeFlight.onArrive; activeFlight = null; if (cb) cb(); }
+        } else if (isTransitioning) {
+          controls.target.lerp(targetLookAt, 0.08);
+          camera.position.lerp(targetCamPos, 0.06);
+          if (camera.position.distanceTo(targetCamPos) < 0.02 && controls.target.distanceTo(targetLookAt) < 0.02) isTransitioning = false;
+        }
+        stars.rotation.y += 0.00015;
+        controls.update();
+        renderer.render(scene, camera);
+      })();
+    </script>
+  </body>
+</html>
